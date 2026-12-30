@@ -115,6 +115,7 @@ class SubnetDashboard(ttk.Frame):
         for level in ("safe", "warning", "critical"):
             self.table.tag_configure(level, foreground=p[level] if level != "safe" else p["text"],
                                      background=p[f"{level}_bg"] if level != "safe" else p["surface"])
+        self.table.tag_configure("unused", foreground=p["text_disabled"], background=p["surface"])
         if self._data is not None:
             self._update_header()     # 사용률 강조색 재적용
 
@@ -168,6 +169,9 @@ class SubnetDashboard(ttk.Frame):
     def _row(self, s: dict[str, Any]) -> tuple[tuple, str]:
         pct = usage_percent(s["used_count"], s["total_count"])
         level = usage_level(pct)
+        if s["total_count"] and not s["used_count"]:            # 등록만 하고 아직 쓰지 않은 대역: 흐리게 + '미사용'
+            return (s["cidr"], s["description"], f"{s['total_count']:,}", "0", f"{s['total_count']:,}", "0.0%",
+                    usage_bar(0), "미사용"), "unused"
         return (s["cidr"], s["description"], f"{s['total_count']:,}", f"{s['used_count']:,}",
                 f"{s['total_count'] - s['used_count']:,}", f"{pct:.1f}%", usage_bar(pct), LEVEL_LABELS[level]), level
 

@@ -10,12 +10,8 @@ if not exist "%PY%" set "PY=py"
 "%PY%" -m pip install --quiet --upgrade pyinstaller openpyxl || goto :error
 "%PY%" -m unittest discover -s tests || goto :error
 
-"%PY%" -m PyInstaller --noconfirm --clean --onefile --windowed --name IPAM ^
-  --paths . ^
-  --exclude-module PIL --exclude-module numpy --exclude-module pandas --exclude-module lxml ^
-  --exclude-module pytest --exclude-module pydoc --exclude-module doctest ^
-  --exclude-module setuptools --exclude-module pkg_resources ^
-  ipmgr\app.py || goto :error
+rem 빌드 설정(제외 모듈·데이터)은 IPAM.spec 에 있다
+"%PY%" -m PyInstaller --noconfirm --clean IPAM.spec || goto :error
 
 echo.
 echo BUILD OK: %cd%\dist\IPAM.exe

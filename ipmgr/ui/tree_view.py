@@ -122,6 +122,7 @@ class NetworkTree(ttk.Frame):
         t.tag_configure("group", font=self.theme.font_bold)
         t.tag_configure("subnet", font=self.theme.font)
         t.tag_configure("empty", foreground=p["text_muted"])
+        t.tag_configure("unused", foreground=p["text_disabled"])
         for level in ("safe", "warning", "critical"):
             t.tag_configure(level, foreground=p[level])
         # 드롭 하이라이트는 가장 나중에 설정 → 우선순위 최상
@@ -329,6 +330,8 @@ class NetworkTree(ttk.Frame):
             total, used = data["total_count"], data["used_count"]
             desc = f"   {data['description']}" if data["description"] else ""
             text = f"🌐  {data['cidr']}{desc}"
+        if total and not used:
+            return text, "미사용", (kind, "unused")            # 등록만 하고 아직 쓰지 않은 대역(그룹)은 흐리게
         if total:
             pct = usage_percent(used, total)
             return text, f"{pct:.1f}%", (kind, usage_level(pct))
